@@ -13,11 +13,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Integration Test gegen ein echtes PostgreSQL 18 im Docker-Container (Testcontainers).
- * Der Container startet vor den Tests und wird danach wieder entfernt.
- * {@code @ServiceConnection} ersetzt die H2-Verbindung aus src/test/resources durch die des Containers.
- */
+// Prüft gegen ein echtes PostgreSQL statt H2, z. B. den Unique-Constraint.
 @SpringBootTest
 @Testcontainers
 class SubjectPostgresTest {

@@ -16,11 +16,6 @@ public class SubjectService {
 
     private final SubjectRepository repository;
 
-    /**
-     * Erstellt den Service.
-     *
-     * @param repository Zugriff auf die Tabelle der Fächer
-     */
     public SubjectService(SubjectRepository repository) {
         this.repository = repository;
     }
@@ -40,11 +35,6 @@ public class SubjectService {
         return SubjectResponse.from(repository.save(new Subject(name)));
     }
 
-    /**
-     * Liefert alle Fächer.
-     *
-     * @return alle Fächer, leer wenn keine existieren
-     */
     public List<SubjectResponse> findAll() {
         return repository.findAll().stream().map(SubjectResponse::from).toList();
     }
