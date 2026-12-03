@@ -18,7 +18,7 @@ Regeln für unsere Zusammenarbeit an der Projektarbeit M324 (Notenkompass mit CI
 
 - Auf `main` wird nicht direkt gearbeitet. Jede Änderung kommt über einen Pull Request.
 - Pro Issue ein Branch, benannt nach Zweck: `feature/grade-delete`, `fix/cors-origin`, `hotfix/db-crash`, `doc/readme`.
-- Vor dem Mergen: Ziel-Branch auschecken und mit `git pull` aktualisieren.
+- Vor dem Pull Request den eigenen Branch mit dem aktuellen `main` aktualisieren (`git pull origin main`).
 
 ## Commits
 
@@ -30,12 +30,12 @@ Regeln für unsere Zusammenarbeit an der Projektarbeit M324 (Notenkompass mit CI
 
 - Der PR beschreibt kurz, was sich ändert und warum, und enthält `Closes #<Nummer>`.
 - Gemergt wird nur, wenn alle Jobs grün sind (Tests, SonarQube, ESLint).
-- Ein anderes Teammitglied schaut den PR an, bevor er gemergt wird.
+- Ein anderes Teammitglied prüft den PR und genehmigt ihn (Approve). GitHub verlangt das für `main`.
 - Merge-Konflikte löst, wer den PR erstellt hat.
 
 ## Code
 
-- Neue Funktionen kommen mit Tests. Die Coverage sinkt nicht.
+- Geändertes Verhalten bekommt einen passenden Test.
 - SonarQube und ESLint melden keine neuen Befunde.
 - Wir halten uns an die bestehende Struktur: Controller → Service → Repository, Frontend nach Seiten.
 - Einfach vor clever: keine Abstraktionen, die das Projekt nicht braucht.
@@ -43,6 +43,7 @@ Regeln für unsere Zusammenarbeit an der Projektarbeit M324 (Notenkompass mit CI
 ## Secrets
 
 - Passwörter, Tokens und Keys stehen nie im Repository oder im Workflow, sondern in GitHub Secrets oder in einer `.env` auf dem Server.
+- Die Standardwerte in `application.properties` und `backend/compose.yaml` gelten nur für die lokale Entwicklung.
 - Ein versehentlich gepushtes Secret wird sofort ersetzt, nicht nur gelöscht.
 
 ## Releases und Deployment
