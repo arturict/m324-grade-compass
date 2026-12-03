@@ -5,6 +5,14 @@ Notenkompass für das Modul M324 (DevOps). Ziel ist die Bestnote in der Projekta
 - Auftrag: https://infmod.gitlab.io/m324/projekt/ und https://infmod.gitlab.io/m324/projekt/entwicklung/
 - Teamregeln: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
+## Wie Agents hier helfen
+
+Das Team setzt die Pipeline und die Weiterentwicklung selbst um und muss jede Zeile im Fachgespräch erklären können. Deshalb:
+
+- Erklären, Fragen beantworten, Fehler im Log deuten und Code reviewen statt ganze Issues zu lösen.
+- Code nur auf Nachfrage und in kleinen Schritten, jeweils mit kurzer Erklärung, was er tut und warum.
+- Auf die passende Kursseite verweisen, damit das Team die Lösung dort nachvollziehen kann.
+
 ## Pipeline (Anforderungen des Moduls)
 
 `git push` → Tests → Linting → Backend Image → Remote Server (Backend) / GitHub Pages (Frontend)
