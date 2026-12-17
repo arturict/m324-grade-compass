@@ -25,3 +25,33 @@ eslint:
 	cd frontend && npm run lint
 
 linting: checkstyle pmd spotbugs eslint
+.PHONY: native-deps native image registry-login push
+
+REGISTRY   ?= ghcr.io
+REPOSITORY ?= $(shell echo "$${GITHUB_REPOSITORY:-local/m324-grade-compass}" | tr '[:upper:]' '[:lower:]')
+IMAGE      ?= $(REGISTRY)/$(REPOSITORY)/backend
+TAG        ?= $(or $(GITHUB_SHA),local)
+DB_URL     ?= jdbc:postgresql://localhost:5432/gcdb
+DB_USER    ?= gcdbUser
+
+# libz.a is needed to link zlib statically (--static-nolibc), Ubuntu / Debian only
+native-deps:
+	sudo apt-get update && sudo apt-get install -y zlib1g-dev
+
+native:
+	mvn -B -f backend/pom.xml -Pnative native:compile -DskipTests
+
+image: native
+	docker build backend \
+		--build-arg DB_URL=$(DB_URL) \
+		--build-arg DB_USER=$(DB_USER) \
+		--label org.opencontainers.image.source="https://github.com/$(REPOSITORY)" \
+		-t $(IMAGE):$(TAG) \
+		-t $(IMAGE):latest
+
+registry-login:
+	@echo "$$REGISTRY_TOKEN" | docker login $(REGISTRY) -u "$$REGISTRY_USER" --password-stdin
+
+push: registry-login
+	docker push $(IMAGE):$(TAG)
+	docker push $(IMAGE):latest
