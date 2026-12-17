@@ -8,3 +8,11 @@
 6. **Generierte Dateien nicht von Hand mergen.** Gibt es einen Konflikt in `package-lock.json`, wird die Version von `main` übernommen und `npm install` erneut ausgeführt.
 
 Quelle: [Zusammenarbeit](https://infmod.gitlab.io/m324/cicd/notenkompass/zusammenarbeit/index.html)
+
+## Änderungen mit Make prüfen
+
+Für jedes Issue die passenden Ziele im Projektstamm ausführen und die Ergebnisse im Pull Request angeben. Neue Prüfungen als Make-Ziel ergänzen.
+
+- **Frontend** – Nach dem Klonen oder bei geänderter `package-lock.json` einmal `make frontend-install` ausführen (getestet mit Node.js 24). `make frontend-check` bündelt `make eslint`, `make frontend-test` und `make frontend-build`.
+- **Backend** – `make test` führt die Tests mit Maven und JDK 25 aus. Für die Codeanalyse gibt es `make checkstyle`, `make pmd` und `make spotbugs`.
+- **Gesamtes Projekt** – `make linting` kombiniert die drei Backend-Analysen mit ESLint.
