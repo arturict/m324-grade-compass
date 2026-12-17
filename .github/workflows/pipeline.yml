@@ -1,0 +1,11 @@
+name: Secrets
+
+on: [push]
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+        env:
+            CONNECTION_STRING: ${{ secrets.CSN_PRODUCTIVE }}
+        steps:
+            - run: echo "Deploy with $CONNECTION_STRING"
