@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -44,6 +45,29 @@ class GradeServiceTest {
                         e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
 
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void create_whenRepositorySaveFails_propagatesSameExceptionToCaller() {
+        DataAccessResourceFailureException failure = new DataAccessResourceFailureException("db down");
+        when(repository.save(any(Grade.class))).thenThrow(failure);
+
+        assertThatThrownBy(() -> service.create(new CreateGradeRequest(1L, 5.5)))
+                .isSameAs(failure);
+    }
+
+    @Test
+    void create_whenRepositorySaveFails_returnsNoResponseWithIdZero() {
+        when(repository.save(any(Grade.class))).thenThrow(new DataAccessResourceFailureException("db down"));
+
+        GradeResponse[] returned = new GradeResponse[1];
+
+        // Erwartet wird gar keine Response: der alte Code lieferte die nicht gespeicherte
+        // Entitaet mit id 0 zurueck, der Fehler wurde verschluckt.
+        assertThatThrownBy(() -> returned[0] = service.create(new CreateGradeRequest(1L, 5.5)))
+                .isInstanceOf(DataAccessResourceFailureException.class);
+
+        assertThat(returned[0]).isNull();
     }
 
     @Test
