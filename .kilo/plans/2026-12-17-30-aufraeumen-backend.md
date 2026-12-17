@@ -1,6 +1,6 @@
 # Plan: Aufräumen im Backend (Issue #30)
 
-Erstellt: 2026-12-17 · Status: in-progress
+Erstellt: 2026-12-17 · Status: done (Umsetzung abgeschlossen, PR offen)
 
 ## Ziel
 
@@ -33,21 +33,21 @@ Lint-Ausgangslage auf `909f5d0` (vor der Änderung): Checkstyle 15 Verstösse, P
 
 | ID  | Titel                                                                                  | Agent    | Abhängig von | Status |
 |-----|----------------------------------------------------------------------------------------|----------|--------------|--------|
-| T1  | Backend aufräumen: ungenutzte Variablen/Felder/Imports, Logger, typisierte Liste, `DEFAULT_COMMENT` | coder    | –            | todo   |
-| T2  | Verifikation: `make test` und Lint-Werkzeuge laufen lassen, Befundzahlen berichten        | tester   | T1           | todo   |
-| T3  | Review des Diffs (T1)                                                                     | reviewer | T2           | todo   |
+| T1  | Backend aufräumen: ungenutzte Variablen/Felder/Imports, Logger, typisierte Liste, `DEFAULT_COMMENT` | coder    | –            | done   |
+| T2  | Verifikation: `make test` und Lint-Werkzeuge laufen lassen, Befundzahlen berichten        | tester   | T1           | done (Verifikation durch tester) |
+| T3  | Review des Diffs (T1)                                                                     | reviewer | T2           | done (approve, keine blocker/major-Befunde) |
 
 Kein Doku-Task: Das Issue nennt keine Dokumentation, README und `backend/docs/subject-dokumentation.md`
 beschreiben keines dieser Details (ungenutzte Felder, Logger) und bleiben gültig.
 
 ## Akzeptanzkriterien
 
-- [ ] In `GradeService` sind `unusedCounter`, `unusedVariable`, `import java.util.Map;` und der Stern-Import `java.util.*` entfernt; stattdessen stehen explizite Imports für die verwendeten Typen.
-- [ ] `System.out.println` ist durch einen Logger ersetzt (`org.slf4j.Logger`, Parameter `{}`), die Ausgabe ist gleichwertig (Fach-ID).
-- [ ] `findAll` verwendet eine typisierte `List<GradeResponse>`.
-- [ ] `DEFAULT_COMMENT` ist `private static final` (nicht mehr veränderbar von aussen).
-- [ ] In `GradeController` ist der ungenutzte Import `java.io.IOException` entfernt.
-- [ ] Das Verhalten des Backends ist unverändert: `make test` ist grün (48 Tests, 0 Fehler), davon der Integrationstest für den Fehlerfall.
+- [x] In `GradeService` sind `unusedCounter`, `unusedVariable`, `import java.util.Map;` und der Stern-Import `java.util.*` entfernt; stattdessen stehen explizite Imports für die verwendeten Typen.
+- [x] `System.out.println` ist durch einen Logger ersetzt (`org.slf4j.Logger`, Parameter `{}`), die Ausgabe ist gleichwertig (Fach-ID).
+- [x] `findAll` verwendet eine typisierte `List<GradeResponse>`.
+- [x] `DEFAULT_COMMENT` ist `private static final` (nicht mehr veränderbar von aussen).
+- [x] In `GradeController` ist der ungenutzte Import `java.io.IOException` entfernt.
+- [x] Das Verhalten des Backends ist unverändert: `make test` ist grün (48 Tests, 0 Fehler), davon der Integrationstest für den Fehlerfall.
 
 ## Abgrenzung
 
@@ -59,11 +59,11 @@ Nicht Teil von #30 und bleiben offen:
 
 ## Definition of Done
 
-- [ ] Backend-Tests grün (`make test`)
-- [ ] Checkstyle/PMD/SpotBugs-Befunde reduziert (erwartet: Checkstyle 15 → 11, PMD 7 → 3, SpotBugs 4 → 2), keine neuen Befunde
-- [ ] Review approved
+- [x] Backend-Tests grün (`make test`)
+- [x] Checkstyle/PMD/SpotBugs-Befunde reduziert (erwartet: Checkstyle 15 → 11, PMD 7 → 3, SpotBugs 4 → 2), keine neuen Befunde
+- [x] Review approved
 - [ ] Pull Request gegen `main` mit `Closes #30` erstellt
-- [ ] CI auf GitHub grün, soweit durch #30 beeinflussbar (der Linting-Workflow bleibt wegen der übrigen Issues rot)
+- [ ] CI auf GitHub grün, soweit durch #30 beeinflussbar (der Linting-Workflow bleibt wegen der übrigen Issues rot; `unittest` muss grün sein)
 
 ## Entscheide
 
@@ -76,3 +76,6 @@ Nicht Teil von #30 und bleiben offen:
 ## Log
 
 - 09:50 Issue #30 gelesen, Stand `909f5d0` analysiert, Branch `feature/30-backend-cleanup` angelegt.
+- 10:52 T1 coder → done: Logger statt `System.out.println` (mit `isInfoEnabled()`-Guard wegen PMD `GuardLogStatement`), ungenutzte Felder/Variablen/Imports entfernt, `List<GradeResponse>`, `DEFAULT_COMMENT` `private static final` · Commit `5b3509d`
+- 10:55 T2 tester → done (Verifikation durch tester): `make test` 48/0, Checkstyle 11/PMD 3/SpotBugs 2 (von 15/7/4), keine neuen Befunde, Log-Meldung erscheint über Logback · ohne Commit
+- 10:57 T3 reviewer → done: VERDICT approve, keine blocker/major-Befunde; zwei nits (Guard-Kommentar optional, Plan-Aktualisierung) · ohne Commit
