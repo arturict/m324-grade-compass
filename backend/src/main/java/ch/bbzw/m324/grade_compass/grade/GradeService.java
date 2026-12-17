@@ -29,11 +29,12 @@ public class GradeService {
 
         double value = request.value();
 
-        if (value < 1 || value > 6)
+        if (value < 1 || value > 6) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Grade must be between 1 and 6");
+        }
 
         Grade grade = new Grade(request.subjectId(), Double.valueOf(Math.round(value * 100) / 100.0));
-        grade.Comment = DEFAULT_COMMENT;
+        grade.setComment(DEFAULT_COMMENT);
 
         grade = repository.save(grade);
 
