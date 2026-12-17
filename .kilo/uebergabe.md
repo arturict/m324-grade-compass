@@ -1,7 +1,7 @@
 # Übergabe
 
 Stand: m324-grade-compass – Issue #29 („Fehler nicht verschlucken (Backend)") ist umgesetzt: Das Backend gibt Speicherfehler beim Anlegen einer Note weiter, das Frontend zeigt die Fehlermeldung.
-Branch: feature/29-grade-create-error   Commit: be4fb9d (docs: Plan fuer Issue #29 auf abgeschlossen setzen)
+Branch: feature/29-grade-create-error   Commit: 799d0e0 (docs: Uebergabe fuer Issue #29)
 Plan: .kilo/plans/2026-12-17-29-fehler-nicht-verschlucken.md
 Phase: 1 von 1
 
@@ -15,7 +15,7 @@ Phase: 1 von 1
 - Skill-Vorschläge – zwei Dateien unter `.kilo/skill-proposals/` (Commits `3cd0cfd`, `cff88b1`), noch vom skiller zu verarbeiten
 
 ## Offen
-- Pull Request gegen `main` – wird nach dem Plan-Abschluss erstellt (`Closes #29`), der Mensch nimmt ihn an
+- Pull Request #57 gegen `main` (`Closes #29`) – offen, der Mensch nimmt ihn an; CI `unittest` ist grün
 - Issue #42 – dauerhafter Test für die Grades-Seite im Frontend (Fehlerfall → sichtbare Meldung); der Beleg aus T4 war absichtlich temporär
 - Issues #30, #31, #32 – Checkstyle (15), PMD (7), SpotBugs (4) und ESLint (11 Warnungen) sind weiterhin rot; genau diese Befunde sind hier bewusst nicht angefasst worden
 - `npm audit` – 17 Schwachstellen (14 moderate, 3 critical) in der bestehenden Abhängigkeitsstruktur, gehört in eine eigene Aufgabe

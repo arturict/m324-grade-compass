@@ -53,7 +53,8 @@ als fehlerverschluckend; es ändert sich kein Endpunkt und kein Verhalten, das d
 - [x] Frontend-Tests grün (`npx ng test --watch=false` → 4 Dateien, 6 Tests)
 - [x] ESLint grün (`npm run lint` → Exit 0, 0 Fehler, 11 vorbestehende Warnungen)
 - [x] Review approved (VERDICT approve, keine blocker/major-Befunde)
-- [ ] Pull Request gegen `main` mit `Closes #29` erstellt (offen, wird nach dem Plan-Abschluss erstellt)
+- [x] Pull Request gegen `main` mit `Closes #29` erstellt (PR #57, https://github.com/arturict/m324-grade-compass/pull/57)
+- [x] CI auf GitHub grün (`unittest` pass, 22 s)
 - [x] Keine Änderung an Issues #30, #31, #32 im Diff
 
 ## Entscheide
@@ -73,4 +74,5 @@ als fehlerverschluckend; es ändert sich kein Endpunkt und kein Verhalten, das d
 - 08:41 T3 coder → done: Block `if (!created.id)` samt Kommentar in `grades.ts` entfernt · Commit `63a73bb`
 - 08:43 T5 reviewer → done: VERDICT approve, 3 minor-Befunde (redundanter Test, Status-Assertion, Körperprüfung), 1 offener Befund ohne Pflichtbezug (Frontend-Test gehört zu #42)
 - 08:44 T2b tester → done: die drei minor-Befunde behoben, `make test` → 48 Tests, 0 Fehler, Gegenprobe und Mutationsproben je rot · Commit `30e6315`
+- 08:50 PR #57 erstellt (feature/29-grade-create-error → main, `Closes #29`), CI `unittest` auf GitHub grün (pass, 22 s)
 - 08:45 T4 tester → done (Verifikation durch tester): `make test` 48/0, `ng test` 6/6, `npm run lint` 0 Fehler, Checkstyle/PMD/SpotBugs ohne neue Befunde, Fehlerfall im Frontend mit temporärem Test belegt („Note konnte nicht gespeichert werden.“) · ohne Commit (keine Dateiänderung)
