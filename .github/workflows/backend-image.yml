@@ -1,6 +1,6 @@
 name: Backend Image
 
-on: [push]
+on: workflow_call
 
 env:
     DB_URL: ${{ vars.DB_URL || 'jdbc:postgresql://localhost:5432/gcdb' }}
@@ -32,9 +32,8 @@ jobs:
               run: make image
 
             - name: Push image
-              if: github.ref_name == 'main'
+              if: github.ref == 'refs/heads/main'
               env:
                 REGISTRY_USER: ${{ github.actor }}
                 REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: make push
-              

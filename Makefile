@@ -25,7 +25,7 @@ spotbugs: compile
 frontend-install:
 	cd frontend && npm ci
 
-frontend-test:
+frontend-test: frontend/node_modules
 	cd frontend && npm test -- --watch=false
 
 frontend-build:
@@ -33,7 +33,7 @@ frontend-build:
 
 frontend-check: eslint frontend-test frontend-build
 
-frontend/node_modules: frontend/package-lock.json
+frontend/node_modules: frontend/package.json frontend/package-lock.json
 	cd frontend && npm ci
 
 eslint: frontend/node_modules
