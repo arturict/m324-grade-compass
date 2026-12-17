@@ -33,7 +33,10 @@ frontend-build:
 
 frontend-check: eslint frontend-test frontend-build
 
-eslint:
+frontend/node_modules: frontend/package-lock.json
+	cd frontend && npm ci
+
+eslint: frontend/node_modules
 	cd frontend && npm run lint
 
 linting: checkstyle pmd spotbugs eslint
