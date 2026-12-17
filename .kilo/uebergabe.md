@@ -1,30 +1,26 @@
 # Übergabe
 
-Stand: m324-grade-compass – Issue #29 („Fehler nicht verschlucken (Backend)") ist umgesetzt: Das Backend gibt Speicherfehler beim Anlegen einer Note weiter, das Frontend zeigt die Fehlermeldung.
-Branch: feature/29-grade-create-error   Commit: 799d0e0 (docs: Uebergabe fuer Issue #29)
-Plan: .kilo/plans/2026-12-17-29-fehler-nicht-verschlucken.md
+Stand: m324-grade-compass – Issue #30 („Aufräumen (Backend)") ist umgesetzt: Lint-Befunde im `grade`-Package behoben, Verhalten unverändert.
+Branch: feature/30-backend-cleanup   Commit: 2405412 (docs: Plan fuer Issue #30 auf abgeschlossen setzen)
+Plan: .kilo/plans/2026-12-17-30-aufraeumen-backend.md
 Phase: 1 von 1
 
 ## Erledigt
-- T1 Backend-Fix – leerer `catch` in `GradeService.create` entfernt, Exception aus `repository.save` erreicht den Aufrufer, Commit `bfcff36`
-- T2 Backend-Tests – Unit-Test (Exception erreicht den Aufrufer) und Integrationstest gegen echten Server (500 statt 201 mit `id 0`), Commit `5af7142`
-- T3 Frontend – Block `if (!created.id)` samt Kommentar in `grades.ts` entfernt, Commit `63a73bb`
-- T2b Nachbesserung – redundanter Test gelöscht, Fehlerfall-Assertion auf 500, Erfolgsfall prüft den Antwortkörper, Commit `30e6315`
-- T4 Verifikation – `make test` 48/0, `ng test` 6/6, `npm run lint` 0 Fehler, Checkstyle/PMD/SpotBugs ohne neue Befunde (durch tester, ohne Commit)
-- T5 Review – VERDICT approve, keine blocker- oder major-Befunde
-- Skill-Vorschläge – zwei Dateien unter `.kilo/skill-proposals/` (Commits `3cd0cfd`, `cff88b1`), noch vom skiller zu verarbeiten
+- T1 Backend-Aufräumen – SLF4J-Logger statt `System.out.println`, ungenutzte Felder/Variablen/Imports entfernt, `List<GradeResponse>`, `DEFAULT_COMMENT` `private static final`, Commit `5b3509d`
+- T2 Verifikation – `make test` 48/0, Checkstyle 11/PMD 3/SpotBugs 2 (von 15/7/4), keine neuen Befunde (durch tester, ohne Commit)
+- T3 Review – VERDICT approve, keine blocker/major-Befunde (durch reviewer, ohne Commit)
+- Skill-Vorschlag – `.kilo/skill-proposals/2026-12-17-java-slf4j-logger-guard-pmd-guardlogstatement.md`, Commit `3ff7191`
 
 ## Offen
-- Pull Request #57 gegen `main` (`Closes #29`) – offen, der Mensch nimmt ihn an; CI `unittest` ist grün
-- Issue #42 – dauerhafter Test für die Grades-Seite im Frontend (Fehlerfall → sichtbare Meldung); der Beleg aus T4 war absichtlich temporär
-- Issues #30, #31, #32 – Checkstyle (15), PMD (7), SpotBugs (4) und ESLint (11 Warnungen) sind weiterhin rot; genau diese Befunde sind hier bewusst nicht angefasst worden
-- `npm audit` – 17 Schwachstellen (14 moderate, 3 critical) in der bestehenden Abhängigkeitsstruktur, gehört in eine eigene Aufgabe
+- Pull Request #60 gegen `main` (`Closes #30`) – offen, der Mensch nimmt ihn an
+- Issue #31 – Kapselung: `Grade.Comment` öffentlich/gross, `Id` in `Grade` und `Subject` gross; behebt Checkstyle/PMD/SpotBugs-Restbefunde
+- Stern-Imports in `Grade.java`, `Subject.java`, `SubjectController.java`, `GradeController.java` und `NeedBraces` in `GradeService.create` – von keinem Issue genannt, offen
+- Issues #36/#37 – `// TODO: add a date` / `add a weight` in `Grade.java` bleiben stehen; Checkstyle `TodoComment` bleibt rot
 
 ## Nächster Schritt
-Pull Request `feature/29-grade-create-error` → `main` mit `Closes #29` erstellen und dem Menschen zur Annahme vorlegen.
+PR #60 annehmen; danach Issue #31 (Kapselung) auf `main` neu verzweigen.
 
 ## Entscheidungen
-- E1 – Die Exception aus `repository.save` wird unverändert weitergegeben, nicht in `ResponseStatusException` umwickelt (kleinster Diff, Spring Boot antwortet mit 500)
-- E2 – Die Frontend-Prüfung `if (!created.id)` entfällt ohne Ersatz, weil das Backend im Fehlerfall jetzt mit einem Fehlerstatus antwortet
-- E3 – Die drei minor-Befunde des Reviews wurden behoben (T2b)
-- E4 – Der HTTP-Beleg läuft über `java.net.http.HttpClient`, nicht über `TestRestTemplate` (keine neue Abhängigkeit)
+- E1 – `import java.util.*;` durch explizite Imports ersetzt, damit der ungenutzte `Map`-Import wirklich entfällt
+- E2 – nur die im Issue #30 genannten Befunde, alle anderen Lint-Befunde bleiben offen
+- E3 – `DEFAULT_COMMENT` als `private static final` mit unverändertem Namen, Logger als SLF4J `LOGGER` mit `isInfoEnabled()`-Guard (PMD `GuardLogStatement`)
