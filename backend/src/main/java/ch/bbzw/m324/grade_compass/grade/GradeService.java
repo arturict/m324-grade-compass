@@ -26,8 +26,9 @@ public class GradeService {
         String unusedVariable = "never read";
         double value = request.value();
 
-        if (value < 1 || value > 6)
+        if (value < 1 || value > 6) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Grade must be between 1 and 6");
+        }
 
         Grade grade = new Grade(request.subjectId(), Double.valueOf(Math.round(value * 100) / 100.0));
         grade.Comment = DEFAULT_COMMENT;
@@ -44,10 +45,4 @@ public class GradeService {
         }
         return result;
     }
-
-    // public double average(List<GradeResponse> grades) {
-    //     double sum = 0;
-    //     for (GradeResponse g : grades) sum += g.value();
-    //     return sum / grades.size();
-    // }
 }
