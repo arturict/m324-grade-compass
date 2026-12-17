@@ -13,6 +13,8 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import tools.jackson.databind.ObjectMapper;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -50,7 +52,7 @@ class GradeCreateErrorIntegrationTest {
 
         assertThat(response.statusCode())
                 .as("HTTP-Status bei Speicherfehler")
-                .isBetween(500, 599);
+                .isEqualTo(500);
         assertThat(response.body())
                 .as("Antwortkoerper bei Speicherfehler")
                 .doesNotContain("\"id\":0");
@@ -65,6 +67,14 @@ class GradeCreateErrorIntegrationTest {
         // Der Mock gibt die Entitaet unveraendert zurueck (id 0); fuer den Erfolgsfall zaehlt
         // hier der Status 201, der den Fehlerfall von einem Fehler unterscheidet.
         assertThat(response.statusCode()).isEqualTo(201);
+
+        GradeResponse body = new ObjectMapper().readValue(response.body(), GradeResponse.class);
+        assertThat(body.subjectId())
+                .as("Fach im Antwortkoerper")
+                .isEqualTo(1L);
+        assertThat(body.value())
+                .as("Note im Antwortkoerper")
+                .isEqualTo(5.5);
     }
 
     @Test

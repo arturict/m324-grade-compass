@@ -57,20 +57,6 @@ class GradeServiceTest {
     }
 
     @Test
-    void create_whenRepositorySaveFails_returnsNoResponseWithIdZero() {
-        when(repository.save(any(Grade.class))).thenThrow(new DataAccessResourceFailureException("db down"));
-
-        GradeResponse[] returned = new GradeResponse[1];
-
-        // Erwartet wird gar keine Response: der alte Code lieferte die nicht gespeicherte
-        // Entitaet mit id 0 zurueck, der Fehler wurde verschluckt.
-        assertThatThrownBy(() -> returned[0] = service.create(new CreateGradeRequest(1L, 5.5)))
-                .isInstanceOf(DataAccessResourceFailureException.class);
-
-        assertThat(returned[0]).isNull();
-    }
-
-    @Test
     void findAll_mapsEntitiesToResponses() {
         when(repository.findAll()).thenReturn(List.of(new Grade(1L, 4.0), new Grade(2L, 5.5)));
 
