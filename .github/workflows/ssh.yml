@@ -1,0 +1,24 @@
+name: SSH Connection
+
+on: [push]
+
+jobs:
+    connect:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Connect to server
+              env:
+                SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+                SSH_HOST: ${{ secrets.SSH_HOST }}
+                SSH_USER: ${{ secrets.SSH_USER }}
+              run: |
+                # Write the SSH key into a temporary file with the right permissions
+                KEY="$RUNNER_TEMP/ci_deploy"
+                printf '%s\n' "$SSH_PRIVATE_KEY" > "$KEY"
+                chmod 600 "$KEY"
+
+                # Connect to the server and run a command (host key checking is disabled for this demo)
+                ssh -i "$KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" 'hostname && whoami'
+
+                rm -f "$KEY"
