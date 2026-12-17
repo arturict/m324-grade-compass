@@ -1,0 +1,78 @@
+# Plan: Aufräumen im Backend (Issue #30)
+
+Erstellt: 2026-12-17 · Status: in-progress
+
+## Ziel
+
+Die im Issue #30 genannten Lint-Befunde im Backend (`grade`-Package) sind behoben: keine ungenutzten
+Variablen und Felder mehr, keine ungenutzten Imports, ein Logger statt `System.out.println`, eine
+typisierte `List` und kein veränderbares `public static` Feld. Das Verhalten des Backends bleibt
+unverändert.
+
+Betroffene Stellen (Stand `909f5d0`):
+
+- `backend/src/main/java/ch/bbzw/m324/grade_compass/grade/GradeService.java`
+  - Z. 3–5: `import java.util.*;` (Stern-Import) und ungenutzter `import java.util.Map;`
+  - Z. 14: `public static String DEFAULT_COMMENT = "none";` (veränderbares `public static`)
+  - Z. 17: `private int unusedCounter = 0;` (ungenutztes Feld)
+  - Z. 24: `System.out.println(...)` (Logger fehlt)
+  - Z. 26: `String unusedVariable = "never read";` (ungenutzte Variable)
+  - Z. 41: `List result = new ArrayList();` (rohe `List`)
+- `backend/src/main/java/ch/bbzw/m324/grade_compass/grade/GradeController.java`
+  - Z. 8: ungenutzter `import java.io.IOException;`
+
+Lint-Ausgangslage auf `909f5d0` (vor der Änderung): Checkstyle 15 Verstösse, PMD 7, SpotBugs 4.
+
+## Annahmen und offene Fragen
+
+- Annahme: `org.slf4j` ist über `spring-boot-starter-logging` (SLF4J 2.0.20, Logback 1.5.38) auf dem Compile-Classpath; keine neue Abhängigkeit nötig. (belegt mit `mvn dependency:tree`)
+- Annahme: `DEFAULT_COMMENT` wird als `private static final` belassen; der von aussen sichtbare Name bleibt gleich. (bestätigt: ja, Entscheid E3)
+- Annahme: Die übrigen Lint-Befunde (siehe Abgrenzung) bleiben unangetastet und werden im PR als offene Punkte genannt. (bestätigt: ja, Entscheid E2)
+
+## Tasks
+
+| ID  | Titel                                                                                  | Agent    | Abhängig von | Status |
+|-----|----------------------------------------------------------------------------------------|----------|--------------|--------|
+| T1  | Backend aufräumen: ungenutzte Variablen/Felder/Imports, Logger, typisierte Liste, `DEFAULT_COMMENT` | coder    | –            | todo   |
+| T2  | Verifikation: `make test` und Lint-Werkzeuge laufen lassen, Befundzahlen berichten        | tester   | T1           | todo   |
+| T3  | Review des Diffs (T1)                                                                     | reviewer | T2           | todo   |
+
+Kein Doku-Task: Das Issue nennt keine Dokumentation, README und `backend/docs/subject-dokumentation.md`
+beschreiben keines dieser Details (ungenutzte Felder, Logger) und bleiben gültig.
+
+## Akzeptanzkriterien
+
+- [ ] In `GradeService` sind `unusedCounter`, `unusedVariable`, `import java.util.Map;` und der Stern-Import `java.util.*` entfernt; stattdessen stehen explizite Imports für die verwendeten Typen.
+- [ ] `System.out.println` ist durch einen Logger ersetzt (`org.slf4j.Logger`, Parameter `{}`), die Ausgabe ist gleichwertig (Fach-ID).
+- [ ] `findAll` verwendet eine typisierte `List<GradeResponse>`.
+- [ ] `DEFAULT_COMMENT` ist `private static final` (nicht mehr veränderbar von aussen).
+- [ ] In `GradeController` ist der ungenutzte Import `java.io.IOException` entfernt.
+- [ ] Das Verhalten des Backends ist unverändert: `make test` ist grün (48 Tests, 0 Fehler), davon der Integrationstest für den Fehlerfall.
+
+## Abgrenzung
+
+Nicht Teil von #30 und bleiben offen:
+
+- `Grade.Comment` öffentlich und gross geschrieben, `Grade.Id` gross geschrieben sowie `Subject.Id` gross geschrieben → Issue #31 (Kapselung) bzw. die Namensbefunde aus Checkstyle/PMD.
+- `// TODO: add a date` / `// TODO: add a weight` in `Grade.java` → die TODOs gehören zu den Issues #36/#37; Checkstyle `TodoComment` bleibt deshalb rot.
+- Stern-Imports in `Grade.java`, `Subject.java`, `SubjectController.java` und in `GradeController.java` (`org.springframework.web.bind.annotation.*`), `if` ohne Klammern in `GradeService.create` → nicht im Issue #30 genannt.
+
+## Definition of Done
+
+- [ ] Backend-Tests grün (`make test`)
+- [ ] Checkstyle/PMD/SpotBugs-Befunde reduziert (erwartet: Checkstyle 15 → 11, PMD 7 → 3, SpotBugs 4 → 2), keine neuen Befunde
+- [ ] Review approved
+- [ ] Pull Request gegen `main` mit `Closes #30` erstellt
+- [ ] CI auf GitHub grün, soweit durch #30 beeinflussbar (der Linting-Workflow bleibt wegen der übrigen Issues rot)
+
+## Entscheide
+
+| ID | Datum      | Entscheid                                                                 | Grund                                                                                   | Zweitbeste Lösung                                 | Umkehr                                              | Status |
+|----|------------|---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|---------------------------------------------------|-----------------------------------------------------|--------|
+| E1 | 2026-12-17 | `import java.util.*;` wird durch explizite Imports (`List`, `ArrayList`) ersetzt. | Sonst bliebe `Map` über den Stern-Import weiter vorhanden und der Befund „ungenutzter Import" wäre nicht wirklich behoben; Checkstyle meldet den Stern-Import zusätzlich. | `java.util.*` stehen lassen und nur `Map` löschen. | Stern-Import wieder einsetzen.                       | gültig |
+| E2 | 2026-12-17 | Nur die im Issue #30 genannten Befunde werden behoben; alle anderen Lint-Befunde bleiben offen. | Auftrag und Issue-Liste sind bewusst getrennt (#31 ist ein eigenes Issue); keine Vermischung der Diffs. | Auch die restlichen Backend-Befunde in diesem Branch beheben. | Die zusätzlichen Änderungen aus dem Diff entfernen. | gültig |
+| E3 | 2026-12-17 | `DEFAULT_COMMENT` wird `private static final String` mit unverändertem Namen; Logger als `private static final Logger LOGGER` (SLF4J, Parametermeldung `{}`). | Kleinster Diff, keine neue Abhängigkeit (SLF4J ist über Spring Boot vorhanden), Name bleibt für die vorhandene Verwendung gleich. | Konstante in `Grade` verschieben oder umbenennen; `System.Logger` statt SLF4J. | Sichtbarkeit zurück auf `public static`, Logger entfernen. | gültig |
+
+## Log
+
+- 09:50 Issue #30 gelesen, Stand `909f5d0` analysiert, Branch `feature/30-backend-cleanup` angelegt.
