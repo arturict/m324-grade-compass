@@ -180,3 +180,11 @@ docker compose down -v
 # SonarQube stoppen (Daten bleiben erhalten)
 docker compose -f local/compose.yaml down
 ```
+
+## Server
+
+Nur Artur hat Zugriff auf den Server:
+
+```bash
+ssh artur_ferreiracruz@151.145.202.93
+```
