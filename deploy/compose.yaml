@@ -1,0 +1,33 @@
+services:
+    postgres:
+        image: postgres:18
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: gcdb
+            POSTGRES_USER: gcdbUser
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+        volumes:
+            - pgdata:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U gcdbUser -d gcdb"]
+            interval: 5s
+            retries: 10
+
+    backend:
+        image: ${BACKEND_IMAGE:?BACKEND_IMAGE is not set}
+        restart: unless-stopped
+        # Native image needs little memory; the limit protects the other services
+        mem_limit: 256m
+        depends_on:
+            postgres:
+                condition: service_healthy
+        environment:
+            # "postgres" is the service name, reachable in the shared compose network
+            DB_URL: jdbc:postgresql://postgres:5432/gcdb
+            DB_USER: gcdbUser
+            DB_PASSWORD: ${DB_PASSWORD}
+        ports:
+            - "8080:8080"
+
+volumes:
+    pgdata:
