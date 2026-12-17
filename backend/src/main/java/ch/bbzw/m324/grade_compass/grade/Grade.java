@@ -21,6 +21,8 @@ public class Grade {
     @Column(name = "grade_value", nullable = false)
     private Double value;
 
+    // TODO(#36): add a date to the grade
+    // TODO(#37): add a weight to the grade
     private String comment;
 
     protected Grade(){}
