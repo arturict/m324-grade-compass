@@ -1,0 +1,14 @@
+# Build-Ergebnisse
+target/
+node_modules/
+
+# Lokale Geheimnisse
+.env
+
+# Dateien der IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
