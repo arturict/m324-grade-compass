@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -44,6 +45,15 @@ class GradeServiceTest {
                         e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
 
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void create_whenRepositorySaveFails_propagatesSameExceptionToCaller() {
+        DataAccessResourceFailureException failure = new DataAccessResourceFailureException("db down");
+        when(repository.save(any(Grade.class))).thenThrow(failure);
+
+        assertThatThrownBy(() -> service.create(new CreateGradeRequest(1L, 5.5)))
+                .isSameAs(failure);
     }
 
     @Test

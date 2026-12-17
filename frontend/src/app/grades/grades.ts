@@ -85,12 +85,7 @@ export class Grades implements OnInit {
     }
 
     this.gradeService.create({ subjectId, value }).subscribe({
-      next: (created) => {
-        // Das Backend schluckt Fehler beim Speichern und liefert dann id 0 statt eines Fehlers.
-        if (!created.id) {
-          this.error.set('Die Note wurde vom Backend nicht gespeichert.');
-          return;
-        }
+      next: () => {
         this.newValue = null;
         this.error.set(null);
         this.reloadGrades();
