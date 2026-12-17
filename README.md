@@ -186,5 +186,5 @@ docker compose -f local/compose.yaml down
 Nur Artur hat Zugriff auf den Server:
 
 ```bash
-ssh artur_ferreiracruz@151.145.202.93
+ssh artur_ferreiracruz@194.182.167.76
 ```
