@@ -70,3 +70,22 @@ registry-login:
 push: registry-login
 	docker push $(IMAGE):$(TAG)
 	docker push $(IMAGE):latest
+
+.PHONY: deploy
+
+# Needs the environment variables SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS, SSH_HOST, SSH_USER,
+# REGISTRY_USER and REGISTRY_TOKEN (set by the workflow)
+deploy:
+	@set -eu; \
+	KEY="$${RUNNER_TEMP:-/tmp}/ci_deploy"; \
+	KNOWN_HOSTS="$${RUNNER_TEMP:-/tmp}/known_hosts"; \
+	trap 'rm -f "$$KEY" "$$KNOWN_HOSTS"' EXIT; \
+	printf '%s\n' "$$SSH_PRIVATE_KEY" > "$$KEY"; \
+	chmod 600 "$$KEY"; \
+	printf '%s\n' "$$SSH_KNOWN_HOSTS" > "$$KNOWN_HOSTS"; \
+	SSH_OPTS="-i $$KEY -o IdentitiesOnly=yes -o UserKnownHostsFile=$$KNOWN_HOSTS -o StrictHostKeyChecking=yes"; \
+	SERVER="$$SSH_USER@$$SSH_HOST"; \
+	ssh $$SSH_OPTS "$$SERVER" 'mkdir -p ~/grade-compass'; \
+	scp $$SSH_OPTS deploy/compose.yaml "$$SERVER:grade-compass/compose.yaml"; \
+	echo "$$REGISTRY_TOKEN" | ssh $$SSH_OPTS "$$SERVER" "docker login $(REGISTRY) -u $$REGISTRY_USER --password-stdin"; \
+	ssh $$SSH_OPTS "$$SERVER" "cd ~/grade-compass && export BACKEND_IMAGE=$(IMAGE):$(TAG) && docker compose pull backend && docker compose up -d && docker image prune -af"

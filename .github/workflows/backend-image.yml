@@ -37,3 +37,25 @@ jobs:
                 REGISTRY_USER: ${{ github.actor }}
                 REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: make push
+
+    deploy:
+        needs: image
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+
+        permissions:
+            contents: read
+            packages: read
+
+        steps:
+            - uses: actions/checkout@v5
+
+            - name: Deploy to server
+              env:
+                SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+                SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+                SSH_HOST: ${{ secrets.SSH_HOST }}
+                SSH_USER: ${{ secrets.SSH_USER }}
+                REGISTRY_USER: ${{ github.actor }}
+                REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: make deploy
